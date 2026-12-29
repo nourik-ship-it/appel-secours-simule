@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appel 15 simulé</title>
+<meta name="description" content="Simulateur d’appel aux secours pour formateurs. Aucun appel réel n’est passé.">
+<meta name="theme-color" content="#004489"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071c33);--ink:light-dark(#10263d,#eef5fb);--soft:light-dark(#eaf1f8,#10304f);--mut:light-dark(#4b6076,#a9bfd4);--line:light-dark(#c4d4e4,#2b4d6e);--navy:#004489;--act:light-dark(#004489,#7fc4ff);--teal:light-dark(#00726f,#3fd6d2);--red:light-dark(#c8001f,#ff7d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05}h2{font-size:24px;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:48px;border:0;border-radius:10px}
+:focus-visible{outline:3px solid #00b0ad;outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:980px;margin:auto;padding:20px 16px 48px}
+.main{background:var(--navy);color:#fff;font-weight:700;padding:12px 24px}.sec{background:var(--soft);font-weight:600;padding:10px 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sim{background:#e20025;color:#fff;font-weight:600;font-size:15px;text-align:center;padding:7px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="sim">Simulation : aucun appel réel. Vraie urgence : composez le 15, ou le 196 en mer.</div>
+
+<style>
+#prep .intro{margin:6px 0 22px;color:var(--mut);max-width:60ch}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin:12px 0 26px}
+.scs button{background:var(--soft);text-align:left;padding:14px 16px;line-height:1.3;display:block}
+.scs b{display:block;font-size:18px}.scs span{font-size:15px;color:var(--mut)}
+.scs [aria-pressed=true]{background:var(--navy);color:#fff}.scs [aria-pressed=true] span{color:#d5e6f6}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:12px 0 20px}
+label{font-weight:600;font-size:15px}label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font-size:16px;font-weight:400;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:48px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:#004489}
+.fil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:24px;max-width:520px}.fil button{background:none;font-weight:600;padding:6px}.fil [aria-pressed=true]{background:var(--navy);color:#fff}
+#diag{font-size:15px;color:var(--mut);margin-top:12px}
+</style>
+<main id="prep" class="wrap">
+ <h1>Appel 15 simulé</h1>
+ <p class="intro">Choisissez l’accident, puis tendez l’appareil au stagiaire. L’opérateur ne connaît pas la situation : il ne sait que ce qu’on lui dit.</p>
+ <div class="fil" id="fil" role="group" aria-label="Formation"><button data-f="sst">SST</button><button data-f="psc">PSC</button><button data-f="rifa">RIFA Plongée</button></div>
+ <h2>Situation</h2>
+ <div class="scs" id="scs"></div>
+ <div id="libre" hidden style="margin-bottom:24px"><label for="ltxt">Votre situation, telle que le stagiaire la lira<textarea id="ltxt" rows="4" maxlength="1200"></textarea></label></div>
+ <h2>Réglages</h2>
+ <div class="set">
+  <label for="lieu">Lieu à annoncer<input id="lieu" maxlength="200"></label>
+  <label for="mayday" id="maylab" hidden>Appel radio attendu<select id="mayday"><option value="MAYDAY">MAYDAY (fiches FFESSM et CROSS)</option><option value="PAN PAN">PAN PAN (référentiel RIFA 2021)</option></select></label>
+  <label for="tel">Numéro de l’appelant (fictif)<input id="tel" maxlength="30" value="06 39 98 15 15"></label>
+  <label for="style">Attitude de l’opérateur<select id="style"><option value="calme">Calme et méthodique</option><option value="presse">Pressé, questions rapides</option><option value="ligne">Mauvaise liaison, fait répéter</option></select></label>
+  <label for="wait">Attente avant réponse<select id="wait"><option value="1">Courte</option><option value="4">Longue, avec message d’attente</option></select></label>
+  <label for="sil">Fin de parole<select id="sil"><option value="1300">Après 1 seconde de silence (plus vif)</option><option value="2200" selected>Après 2 secondes de silence</option><option value="4000">Après 4 secondes de silence</option><option value="0">Quand le stagiaire appuie</option></select></label>
+  <div><label class="chk"><input type="checkbox" id="free" checked>Conversation libre : le micro se rouvre seul après chaque réponse</label><label class="chk"><input type="checkbox" id="caps" checked>Afficher les paroles à l’écran</label></div>
+ </div>
+ <div class="row"><button class="main" id="go">Donner au stagiaire</button><button class="sec" id="test">Tester la voix et le micro</button><button class="sec" id="share">Partager l’appli</button></div>
+ <p id="diag" role="status"></p>
+ <div id="help" hidden style="background:var(--soft);border-radius:12px;padding:16px 18px;margin-top:14px"><b>Micro indisponible ici</b><p style="margin-top:6px">Ouvrez cette page dans Chrome sur Android, ou dans Safari sur iPhone. Sinon, écrivez les réponses ou dictez-les avec le micro du clavier.</p></div>
+ <details style="margin-top:22px"><summary style="cursor:pointer;font-weight:600;min-height:44px">À lire avant d’utiliser ou de transmettre</summary><p style="font-size:15px;color:var(--mut)">L’opérateur est un programme, pas une personne ni une IA : il repère des mots et peut se tromper. Le bilan aide au débriefing, il ne sert pas à certifier. Rien n’est enregistré par cette appli. Pour comprendre la voix, le navigateur peut l’envoyer à son éditeur (Google pour Chrome, Apple pour Safari) : utilisez des noms et des numéros fictifs. Outil indépendant, sans lien avec le SAMU, les pompiers, l’INRS ou la FFESSM.</p></details>
+</main>
+
+<style>
+#brief .card{background:var(--navy);color:#fff;margin:16px 0 22px;padding:clamp(20px,5vw,40px);border-radius:14px;font-size:20px}
+#brief .card h1{margin-bottom:14px}#brief dl{margin:20px 0 0;font-size:17px}#brief dt{color:#bbd0e8;font-size:15px}#brief dd{margin:0 0 10px;font-weight:600}
+</style>
+<main id="brief" class="wrap" hidden>
+ <div class="card"><h1 id="btitle"></h1><p id="btext"></p><dl><dt>Vous êtes ici</dt><dd id="blieu"></dd><dt>Votre téléphone</dt><dd id="btel"></dd></dl></div>
+ <div class="row"><button class="main" id="phone">Prendre le téléphone</button><button class="main" id="vhfb" hidden>Prendre la radio VHF</button><button class="sec" data-home>Retour aux réglages</button></div>
+</main>
+
+<style>
+#dial,#call{background:#062a50;color:#fff;min-height:calc(100% - 37px)}
+.ph{max-width:420px;margin:auto;padding:24px 20px 28px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#num{font-size:46px;font-weight:500;height:62px;line-height:62px}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px 22px}.keys button{height:76px;border-radius:50%;background:#1b4a78;font-size:32px;font-weight:500}.keys button:active{background:#3a6fa3}
+.round{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff}.round svg{width:34px;fill:currentColor}
+.green{background:#0a7d4b}.redb{background:#e20025}.txt{background:none;color:#cfe2f5;padding:8px 14px}
+#dmsg{min-height:26px;font-size:16px;color:#ffd9de;text-align:center}
+</style>
+<main id="dial" hidden><div class="ph">
+ <div id="num" aria-live="polite"></div><p id="dmsg" role="status"></p><div class="keys" id="keys"></div>
+ <div class="row" style="justify-content:center"><button class="txt" data-home>Quitter</button><button class="round green" id="callb" aria-label="Appeler"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button class="txt" id="del">Effacer</button></div>
+</div></main>
+
+<style>
+#call .ph{max-width:560px;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+#cnum{font-size:44px;font-weight:600;line-height:1}#cst{color:#cfe2f5}
+#radio{display:grid;grid-template-columns:56px 1fr 56px 96px;gap:8px;width:100%;align-items:stretch}#radio button{background:#1b4a78;font-weight:700;font-size:20px;padding:4px}#radio #c16{font-size:16px;background:#ffd23f;color:#1d1a00}
+#radio div{background:#d9e8b8;color:#16210a;border-radius:8px;text-align:center;padding:6px;line-height:1.05}#radio small{display:block;font-size:14px}#radio b{font-size:40px}
+#log{flex:1;width:100%;overflow:auto;max-height:42vh;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.35}
+#log p{padding:10px 14px;border-radius:14px;max-width:88%;background:#1b4a78;align-self:flex-start}#log p.me{background:#eaf1f8;color:#10263d;align-self:flex-end}
+#log.off{visibility:hidden}
+#note{color:#ffe38a;font-weight:600;text-align:center;min-height:26px}
+#talk small{display:block;font-size:16px;font-weight:600;margin-top:4px}
+#talk{width:100%;min-height:92px;background:#fff;color:#004489;font-size:21px;font-weight:700;border-radius:18px;padding:12px}
+#talk.on{background:#00b0ad;color:#04211f}#talk:disabled{background:#1b4a78;color:#cfe2f5;cursor:default}
+#typ{display:flex;gap:8px;width:100%}#typ input{flex:1;background:#0c3a68;border:1px solid #5d8bb8;border-radius:10px;padding:10px 12px;font-size:16px}#typ input::placeholder{color:#bbd0e8}#typ button{background:#1b4a78;padding:0 16px;font-weight:600}
+</style>
+<main id="call" hidden><div class="ph">
+ <div id="cnum"></div>
+ <div id="radio" hidden><button data-c="-1" aria-label="Canal précédent">−</button><div><small>VHF, canal</small><b id="chan" aria-live="polite">72</b></div><button data-c="1" aria-label="Canal suivant">+</button><button id="c16">Canal 16</button></div><p id="cst" role="status"></p><div id="log" aria-live="polite"></div>
+ <p id="note" role="status"></p>
+ <button id="talk" disabled></button>
+ <form id="typ"><input id="tin" autocomplete="off" maxlength="600" placeholder="Ou écrire ici" aria-label="Écrire ce que vous dites"><button>Dire</button></form>
+ <button class="round redb" id="hang" aria-label="Raccrocher"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>
+</div></main>
+
+<style>
+#bil .top{margin-bottom:18px}#bil .top p{color:var(--mut)}
+#grid{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
+#grid li{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+#grid b{font-size:18px}#grid small{font-size:15px;color:var(--mut);display:block}
+#grid select{margin:0;font-weight:600}.s2 select{color:var(--teal)}.s0 select{color:var(--red)}
+#syn{background:var(--soft);padding:18px 20px;border-radius:12px;margin-bottom:22px;white-space:pre-line}
+#tr{margin:12px 0 24px}#tr p{margin:6px 0}
+@media(max-width:560px){#grid li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="bil" class="wrap" hidden>
+ <div class="top"><h1>Bilan de l’appel</h1><p id="meta"></p></div>
+ <p id="syn" role="status"></p>
+ <ul id="grid"></ul>
+ <p style="font-size:15px;color:var(--mut);margin-bottom:20px">Proposition automatique pour le débriefing, à corriger par le formateur. <span id="src"></span> Rien n’est enregistré quand vous quittez cette page.</p>
+ <div class="row"><button class="main" id="again">Refaire cet appel</button><button class="sec" data-home>Autre situation</button><button class="sec" id="copy">Copier le bilan</button></div>
+ <details style="margin-top:24px"><summary style="cursor:pointer;font-weight:600;min-height:44px">Relire la conversation</summary><div id="tr"></div></details>
+</main>
+
+<script src="moteur.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C='Chantier Les Carriers, 14 rue des Carriers, à Villebois-sur-Ain',B='Immeuble Le Rivage, 3 allée du Rivage, 2e étage, à Villebois-sur-Ain',D='12 impasse des Lilas, maison aux volets verts, à Villebois-sur-Ain',M='Bateau de plongée « Posidonie », sur le Sec des Girelles, 43°08’ Nord, 5°20’ Est. 14 personnes à bord';
+let fil='sst',vhf=false,ch=72,lost=0;
+const S=[
+['Chute d’échafaudage','Chantier, traumatisme',C+', bâtiment B, façade nord','Un façadier est tombé d’environ 3 mètres. Il est au sol, il vous parle, il respire. Il a très mal au dos et ne sent plus bien ses jambes. La zone est balisée. Un collègue lui maintient la tête et lui dit de ne pas bouger.'],
+['Arrêt cardiaque','Chantier, ne respire pas',C+', bâtiment A, rez-de-chaussée','Un coffreur d’une cinquantaine d’années s’est effondré devant vous. Il ne répond pas et ne respire pas. Un collègue SST a commencé le massage cardiaque. Le défibrillateur est à la base vie, quelqu’un est parti le chercher.'],
+['Coupure à la disqueuse','Chantier, saignement abondant',C+', zone VRD, près du portail 2','Le disque a touché la cuisse d’un canalisateur. Le sang coule abondamment. Il est conscient, pâle, il respire. La machine est débranchée. Un collègue appuie fort sur la plaie et l’a allongé.'],
+['Éboulement de tranchée','Chantier, danger persistant',C+', tranchée côté rue','La paroi d’une tranchée non blindée s’est effondrée. Un ouvrier est enseveli jusqu’à la poitrine. Il est conscient mais respire mal. La paroi peut encore bouger. Vous avez éloigné tout le monde et arrêté la pelle.'],
+['Électrisation','Chantier, brûlure',C+', local électrique, sous-sol','Un électricien a touché un câble sous tension. Le courant est coupé. Il est conscient, un peu confus, il respire. Il a une brûlure à la main droite. Un collègue refroidit la brûlure à l’eau.'],
+['Doigts sectionnés','Chantier, scie circulaire',C+', atelier bois','Un coffreur s’est sectionné deux doigts de la main gauche à la scie. Il est conscient et respire. La scie est à l’arrêt. Un collègue appuie sur la main avec un linge. Les doigts ont été retrouvés.'],
+['Douleur à la poitrine','Bureaux, malaise',B,'Une assistante de 54 ans a une douleur qui serre la poitrine depuis 15 minutes. Elle est consciente, en sueur, et respire vite. Elle dit prendre un traitement pour la tension. Vous l’avez installée au repos, assise.'],
+['Visage paralysé','Bureaux, malaise',B,'Votre collègue de 61 ans parle soudain de façon incompréhensible. Sa bouche est déviée et il ne peut plus lever le bras gauche. Cela a commencé il y a 5 minutes. Il est conscient et respire. Vous l’avez allongé.'],
+['Situation libre','À écrire par le formateur','',''],
+['Arrêt cardiaque au gymnase','Sport, ne respire pas','Gymnase Jean-Moulin, 8 rue du Stade, entrée côté parking, à Villebois-sur-Ain','Pendant un match, un homme d’une quarantaine d’années s’est écroulé. Il ne répond pas et ne respire pas. Un ami a commencé le massage cardiaque. Un défibrillateur est affiché dans le hall, quelqu’un court le chercher.','psc'],
+['Malaise à la maison','Domicile, visage paralysé',D,'Votre voisine de 72 ans n’arrive plus à parler correctement. Sa bouche tombe d’un côté et son bras droit ne répond plus. Son mari dit que cela a commencé il y a 10 minutes. Elle est consciente et respire. Vous l’avez allongée.','psc'],
+['Cycliste renversé','Route, danger persistant','Départementale 20, au carrefour de la route des Étangs, à Villebois-sur-Ain','Une voiture a renversé une cycliste d’environ 30 ans. Elle est au sol au bord de la route, consciente, elle respire et se plaint du cou. Les voitures passent encore tout près. Un automobiliste a mis ses feux de détresse et pose un triangle.','psc'],
+['Enfant et produit ménager','Domicile, intoxication',D,'Un enfant de 3 ans a bu du déboucheur à la cuisine il y a quelques minutes. Il pleure, il est conscient et respire. Il a la bouche rouge. Vous ne l’avez pas fait boire ni vomir et vous avez gardé la bouteille.','psc'],
+['Brûlure à l’eau bouillante','Domicile, enfant',D,'Un enfant de 6 ans a renversé une casserole d’eau bouillante sur son bras et son torse. Il crie, il est conscient et respire. La peau est rouge avec des cloques. Vous arrosez la brûlure à l’eau tempérée.','psc'],
+['Bras coupé par une vitre','Domicile, saignement abondant',D,'Un homme de 45 ans est passé à travers une porte vitrée. Son avant-bras saigne abondamment. Il est conscient, pâle, il respire. Vous l’avez allongé et vous comprimez la plaie avec un linge.','psc'],
+['Jambes paralysées','En mer, après la plongée',M,'Un plongeur de 46 ans est remonté il y a 15 minutes d’une plongée à 40 mètres, 38 minutes au total, paliers effectués. Il a des fourmillements puis ne sent plus ses jambes. Il est conscient et respire. Il est sous oxygène à 15 litres par minute depuis 5 minutes. Tout le monde est à bord, le bateau peut manœuvrer.','rifa',1],
+['Remontée panique','En mer, détresse respiratoire',M,'Une plongeuse de 28 ans est remontée sans expirer depuis 20 mètres, après 12 minutes de plongée. Elle respire mal, tousse, a du sang aux lèvres et mal à la poitrine. Elle est consciente. Elle est sous oxygène à 15 litres par minute. Deux plongeurs sont encore à l’eau, le bateau ne peut pas quitter le site.','rifa',1],
+['Plongeur inconscient','En mer, ne respire pas',M,'Un plongeur de 55 ans a été remonté inconscient de 15 mètres après 25 minutes. Il est à bord, il ne répond pas et ne respire pas. Deux moniteurs font la réanimation avec oxygène. Le défibrillateur est en place. Tout le monde est à bord, le bateau peut manœuvrer.','rifa',1],
+['Toux et essoufflement','En mer, en surface',M,'Une plongeuse de 58 ans est remontée essoufflée de 18 mètres après 20 minutes, à vitesse normale. Elle tousse et crache une mousse rosée. Elle est consciente et respire avec difficulté. Elle est assise, déséquipée, sous oxygène à 15 litres par minute. Tout le monde est à bord, le bateau peut manœuvrer.','rifa',1],
+['Vertiges à la sortie','En mer, palanquée à l’eau',M,'Un plongeur de 39 ans est remonté il y a 10 minutes de 32 mètres, 30 minutes de plongée. Il a de forts vertiges, vomit et entend mal d’une oreille. Il est conscient et respire. Il est allongé sous oxygène à 15 litres par minute. Une palanquée de 3 est encore à l’eau, le bateau l’attend.','rifa',1],
+['Fourmillements en carrière','À terre, site intérieur','Carrière de plongée des Roches, chemin des Roches, portail bleu, à Villebois-sur-Ain','Un plongeur de 50 ans est sorti de l’eau il y a 30 minutes après une plongée à 35 mètres, 28 minutes au total. Il a des fourmillements dans le bras gauche et une grande fatigue. Il est conscient et respire. Il est sous oxygène à 15 litres par minute. Tous les plongeurs sont sortis.','rifa',0]];
+const L=8,filOf=i=>i===L?fil:S[i][4]||'sst',sea=()=>fil==='rifa'&&(cur===L||!!S[cur][5]);
+const FIN=['fin','Ne raccroche pas le premier'];
+const GB=[['id','Identité et numéro d’appel','nom ET numéro de rappel'],['lieu','Lieu précis et accès','adresse et endroit précis'],['nature','Nature de l’accident ou du malaise',''],['risque','Risques persistants','danger persistant ou zone sécurisée'],['nb','Nombre de victimes',''],['etat','État des victimes','conscience, respiration, signes visibles'],['gestes','Actions déjà engagées','gestes déjà faits'],['accueil','Quelqu’un envoyé au-devant des secours','envoie quelqu’un accueillir les secours'],FIN];
+const grid=()=>{if(fil!=='rifa')return GB;const m=sea();return[['moyen','Moyen d’alerte adapté'],...(vhf?[['appel','Appel de détresse radio','commence par '+$('mayday').value+' répété trois fois, puis le nom du navire répété']]:[]),
+['lieu',m?'Navire et position':'Site et accès',m?'nom du navire ET position':'site précis et accès'],['nature','« Accident de plongée » annoncé','les mots accident de plongée, ou équivalent clair'],['nb','Nombre de victimes',''],['plongee','Paramètres de la plongée','profondeur, durée, déroulement de la remontée'],['etat','État du plongeur','conscience, respiration, symptômes précis, heure ou délai d’apparition'],['gestes','Mesures prises','oxygène et autres mesures en cours'],...(m?[['support','Situation du bateau','palanquées encore à l’eau, capacité à manœuvrer']]:[['accueil','Quelqu’un envoyé au-devant des secours','envoie quelqu’un accueillir les secours']]),...(vhf?[]:[['id','Identité et numéro d’appel','nom ET numéro de rappel']]),vhf?['fin','Reste à l’écoute']:FIN]};
+let G=GB;
+const ST=['Non donné','Donné sur question','Donné spontanément'];
+let cur=0,num='',turns=[],gen=0,t0=0,tick,over=false,ended=false,phase='',buf='',part='',silT,moteur=null,premier='',ac,ring,deniedMic=false,res=null,dur=0,ctl,testing=false;
+const show=id=>{for(const v of['prep','brief','dial','call','bil'])$(v).hidden=v!==id;scrollTo(0,0)};
+const text=(p,t,c)=>{const e=document.createElement('p');e.textContent=t;if(c)e.className=c;p.append(e);p.scrollTop=1e6;return e};
+
+/* réglages */
+const P=['lieu','tel','style','wait','sil','free','caps','ltxt','mayday'];
+const save=()=>{try{localStorage.setItem('sec',JSON.stringify({cur,fil,v:P.map(i=>$(i).type==='checkbox'?$(i).checked:$(i).value)}))}catch{}};
+const list=()=>{$('scs').innerHTML=S.map((s,i)=>filOf(i)===fil?`<button data-i="${i}"><b>${s[0]}</b><span>${s[1]}</span></button>`:'').join('')+'';const l=$('scs').querySelector('[data-i="8"]');if(l)$('scs').append(l);for(const b of $('fil').children)b.setAttribute('aria-pressed',b.dataset.f===fil);$('maylab').hidden=fil!=='rifa'};
+const pick=(i,keep)=>{cur=i;fil=filOf(i);list();if(!keep)$('lieu').value=i===L?{sst:C,psc:D,rifa:M}[fil]:S[i][2];$('libre').hidden=i!==L;for(const b of $('scs').children)b.setAttribute('aria-pressed',b.dataset.i==i);save()};
+$('fil').onclick=e=>{const f=e.target.dataset.f;if(f&&f!==fil){fil=f;pick(S.findIndex((s,i)=>i!==L&&filOf(i)===f));keep()}};
+$('scs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+pick(0,true);$('lieu').value=S[0][2];
+try{const d=JSON.parse(localStorage.getItem('sec.keep')||'null');if(d&&S[d.cur]){if(['sst','psc','rifa'].includes(d.fil))fil=d.fil;P.forEach((i,k)=>{if(d.v[k]!==undefined)$(i).type==='checkbox'?$(i).checked=d.v[k]:$(i).value=d.v[k]});pick(d.cur,true)}}catch{}
+const keep=()=>{save();try{localStorage.setItem('sec.keep',localStorage.getItem('sec'))}catch{}};
+$('prep').addEventListener('change',keep);$('scs').addEventListener('click',keep);
+const facts=()=>cur===L?$('ltxt').value.trim():S[cur][3];
+
+/* voix du navigateur : gratuit, sans compte */
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,canMic=()=>!!SR&&!deniedMic&&!/; wv\)/.test(navigator.userAgent);
+let why='';
+const WHY={'not-allowed':'Micro refusé. Touchez l’icône à gauche de l’adresse, puis Autorisations, Micro, Autoriser. Rechargez ensuite la page.','service-not-allowed':'Reconnaissance vocale désactivée. Sur iPhone, activez la Dictée dans Réglages, Général, Clavier.','audio-capture':'Aucun micro trouvé, ou micro déjà utilisé par une autre appli.',network:'Pas de réseau : la reconnaissance vocale en a besoin. Écrivez votre message.','language-not-supported':'Le français n’est pas disponible pour la reconnaissance vocale ici.'};
+const whyNot=()=>WHY[why]||'Le micro n’a pas démarré. Réessayez, ou écrivez votre message.';
+const diag=()=>{$('help').hidden=canMic();if(!testing)$('diag').textContent=canMic()?'Micro à autoriser au premier essai.':''};
+$('share').onclick=async()=>{const url=location.href.split('#')[0],b=$('share');try{if(navigator.share)await navigator.share({title:'Appel 15 simulé',text:'Simulateur d’appel aux secours pour la formation. Aucun appel réel.',url});else{await navigator.clipboard.writeText(url);b.textContent='Lien copié'}}catch(e){if(e.name!=='AbortError')b.textContent='Copiez l’adresse de la page'}setTimeout(()=>b.textContent='Partager l’appli',2500)};
+let stopSay=()=>{};
+const say=async s=>{stopSay();const y=self.speechSynthesis;if(!y)return;
+ await new Promise(r=>{const u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';const vs=y.getVoices(),v=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>v.lang.startsWith('fr'));if(v)u.voice=v;u.rate=$('style').value==='presse'?1.2:1.05;const to=setTimeout(r,2500+s.length*95);u.onend=u.onerror=()=>{clearTimeout(to);r()};stopSay=()=>{y.cancel();clearTimeout(to);r()};y.cancel();y.speak(u)})};
+self.speechSynthesis?.getVoices();
+const tone=()=>{try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.12;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.5);ring=o}catch{}};
+
+/* micro : le navigateur coupe l'écoute à chaque pause ; on la relance tant que l'appelant a la parole */
+let rec=null,live=false,vides=0,quiet;
+const note=s=>{$('note').textContent=s||''},simple=s=>Moteur.norm(s);
+/* Chrome Android renvoie parfois plusieurs fois la même phrase, de plus en plus longue */
+const colle=rs=>{let o='';for(const x of rs){const t=x[0].transcript.trim(),a=simple(o),b=simple(t);if(!b||a.endsWith(b))continue;o=b.startsWith(a)?t:o+' '+t}return o.trim()};
+const show2=()=>{if(phase!=='listen')return;const s=(buf+' '+part).trim(),b=$('talk'),m=document.createElement('small');b.textContent=s&&$('caps').checked?'« '+s.slice(-90)+' »':vhf?'Émission en cours, parlez':s?'Je vous écoute…':'Parlez maintenant';m.textContent=vhf?'Appuyez pour relâcher et écouter':'Appuyez quand vous avez fini';b.append(m);if(s){clearTimeout(quiet);note('')}};
+const heard=s=>{if(!live||simple(s)===simple(part))return;part=s;vides=0;show2();clearTimeout(silT);const d=+$('sil').value;if(testing)$('diag').textContent='Entendu : '+(buf+' '+part).trim();else if(d&&!vhf)silT=setTimeout(finish,d)};
+const ecoute=()=>new Promise(ok=>{let on=false,x;try{x=rec=new SR();x.lang='fr-FR';x.continuous=false;x.interimResults=true}catch{ok(false);return}
+ x.onstart=()=>{on=true;ok(true)};
+ x.onresult=e=>{if(rec===x)heard(colle(e.results))};
+ x.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;why=e.error;if(['not-allowed','service-not-allowed','language-not-supported'].includes(why))deniedMic=true};
+ x.onend=()=>{if(rec!==x)return;rec=null;if(!on||why){live=false;ok(false);if(on&&phase==='listen'){if(buf||part)finish();else{ready();note(whyNot())}}return}
+  buf=(buf+' '+part).trim();part='';if(!live||(phase!=='listen'&&!testing))return;
+  if(!buf&&++vides>=4){live=false;ready();note('Je n’entends rien. Appuyez pour parler.');return}
+  setTimeout(()=>{if(live&&!rec)ecoute()},120)};
+ try{x.start()}catch{rec=null;ok(false)}});
+const listen=async()=>{buf=part=why='';vides=0;if(!canMic()){why='not-allowed';return false}live=true;const ok=await ecoute();if(!ok)live=false;return ok};
+const stopMic=async()=>{clearTimeout(silT);clearTimeout(quiet);const x=rec;if(x)await new Promise(r=>{const t=setTimeout(r,900),f=x.onend;x.onend=()=>{clearTimeout(t);r()};try{x.stop()}catch{r()}});rec=null;live=false};
+let finishing=false;
+const finish=async()=>{if(finishing||phase!=='listen')return;finishing=true;const g=gen;$('talk').textContent='Envoi du message…';await stopMic();finishing=false;if(g!==gen||phase!=='listen')return;const s=(buf+' '+part).trim();buf=part='';if(s)send(s);else{ready();note('Aucune parole reconnue. Réessayez, ou écrivez votre message ci-dessous.')}};
+
+/* appel */
+const hiss=()=>{if(!vhf)return;try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume();const n=ac.sampleRate*.22|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.09;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start()}catch{}};
+const ready=()=>{if(over)return;phase='wait';$('talk').disabled=false;$('talk').className='';$('talk').textContent=canMic()?(vhf?'Appuyer pour émettre':'Appuyer pour parler'):'Appuyez ici, puis dictez avec le micro du clavier'};
+const open=async click=>{if(over||phase==='busy')return;const g=gen;stopSay();phase='listen';$('talk').disabled=false;$('talk').className='on';note('');show2();clearTimeout(quiet);quiet=setTimeout(()=>{if(phase==='listen')note(vhf?'Fini de parler ? Appuyez pour relâcher, sinon personne ne peut vous répondre.':'Fini de parler ? Appuyez sur le bouton.')},6000);const ok=await listen();if(g!==gen){stopMic();return}if(!ok&&phase==='listen'){clearTimeout(quiet);ready();note(whyNot())}};
+const op=async r=>{const g=gen,s=r.texte;if(r.fin)ended=true;turns.push(['op',s]);text($('log'),s);phase='speak';$('talk').disabled=false;$('talk').className='';$('talk').textContent='L’opérateur parle (appuyer pour l’interrompre)';hiss();await say(s);if(g===gen)hiss();if(g!==gen||phase!=='speak')return;if(!vhf&&$('free').checked&&!ended&&canMic())open(false);else ready()};
+const send=async s=>{const g=gen;
+ if(vhf&&ch!==16){lost++;hiss();const e=text($('log'),'Aucune réponse sur le canal '+ch+'.');e.style.fontStyle='italic';ready();note(lost<2?'Pas de réponse sur le canal '+ch+'. Êtes-vous sur le bon canal ?':'Pas de réponse. Le CROSS veille sur le canal 16 : changez de canal, puis relancez l’appel.');return}
+ note('');if(!turns.some(t=>t[0]==='me'))premier=s;
+ turns.push(['me',s]);text($('log'),s,'me');phase='busy';$('talk').disabled=true;$('talk').className='';$('talk').textContent=vhf||num==='196'?'Le CROSS vous a reçu…':'L’opérateur vous a entendu…';
+ await nap(450);if(g===gen)op(moteur.repondre(s))};
+$('talk').onclick=()=>{if(phase==='listen')finish();else if(phase==='wait'||phase==='speak'){if(canMic())open(true);else $('tin').focus()}};
+$('typ').onsubmit=async e=>{e.preventDefault();const s=$('tin').value.trim();if(!s||phase==='busy'||phase==='ring'||finishing)return;phase='busy';$('tin').value='';stopSay();await stopMic();buf=part='';if(!over)send(s)};
+const clock=()=>{const s=Math.round((Date.now()-t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const neuf=()=>{premier='';moteur=new Moteur.Operateur({filiere:fil,num,vhf,style:$('style').value});veille()};
+let wl=null;const veille=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}};
+const start=async()=>{neuf();self.speechSynthesis?.cancel();gen++;note('');$('radio').hidden=true;$('cnum').hidden=false;G=grid();$('hang').setAttribute('aria-label','Raccrocher');const g=gen;turns=[];over=ended=false;t0=0;$('log').textContent='';$('log').className=$('caps').checked?'':'off';$('cnum').textContent=num;$('cst').textContent='Appel en cours…';$('talk').disabled=true;$('talk').className='';$('talk').textContent='Ça sonne';phase='ring';show('call');
+ for(let i=0;i<+$('wait').value;i++){tone();await nap(3200);if(g!==gen)return;if(i===1){await say('Vous avez demandé les secours, ne quittez pas.');if(g!==gen)return}}
+ t0=Date.now();clearInterval(tick);const f=()=>$('cst').textContent='En ligne, '+clock();f();tick=setInterval(f,1000);
+ op({texte:moteur.accueil()})};
+const quit=()=>{gen++;over=true;phase='';clearInterval(tick);clearTimeout(silT);stopSay();stopMic();try{ring?.stop()}catch{}try{wl?.release()}catch{}};
+$('hang').onclick=()=>{dur=t0?clock():'0:00';quit();if(turns.some(t=>t[0]==='me'))bilan();else if(vhf)show('brief');else{num='';$('num').textContent='';show('dial')}};
+
+/* radio */
+const tune=n=>{if(phase==='listen'||phase==='busy')return;ch=n<1?88:n>88?1:n;if(ch>28&&ch<60)ch=n>=59?28:60;$('chan').textContent=ch;note(ch===16&&lost?'Canal 16 : relancez votre appel.':'');hiss()};
+$('radio').onclick=e=>{const c=e.target.dataset.c;if(c)tune(ch+ +c)};$('c16').onclick=()=>tune(16);
+$('vhfb').onclick=()=>{vhf=true;num='';neuf();gen++;turns=[];lost=0;over=ended=false;G=grid();$('log').textContent='';$('log').className=$('caps').checked?'':'off';$('cnum').hidden=true;$('radio').hidden=false;$('hang').setAttribute('aria-label','Arrêter l’exercice');show('call');phase='';lost=0;tune(72);t0=Date.now();clearInterval(tick);const f=()=>$('cst').textContent='Radio allumée, '+clock();f();tick=setInterval(f,1000);ready()};
+
+/* clavier */
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9,'*',0,'#'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(k&&num.length<10){num+=k;$('num').textContent=num;$('dmsg').textContent=''}};
+$('del').onclick=()=>{num=num.slice(0,-1);$('num').textContent=num};
+$('callb').onclick=()=>{if(['15','18','112','196'].includes(num))start();else $('dmsg').textContent=num==='114'?'Le 114 s’utilise par SMS ou appli, pour les personnes sourdes ou malentendantes.':num?'Ce numéro ne joint pas les secours.':'Composez le numéro des secours.'};
+$('go').onclick=()=>{if(!facts()){$('libre').hidden=false;$('ltxt').focus();testing=true;$('diag').textContent='Écrivez d’abord la situation.';testing=false;return}
+ $('btitle').textContent=cur===L?'La situation':S[cur][0];$('btext').textContent=facts();$('blieu').textContent=$('lieu').value||'À préciser avec le formateur';$('btel').textContent=$('tel').value;$('vhfb').hidden=!sea();show('brief')};
+const dialer=()=>{vhf=false;num='';$('num').textContent=$('dmsg').textContent='';show('dial')};
+$('phone').onclick=dialer;$('again').onclick=()=>show('brief');
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){quit();show('prep')}});
+$('test').onclick=async()=>{if(testing)return;testing=true;const b=$('test');b.disabled=true;$('diag').textContent='Dites une phrase…';const ok=await listen(true);if(ok){await nap(5000);await stopMic()}const s=(buf+' '+part).trim();$('diag').textContent=!ok?whyNot():s?'Micro bon. Entendu : « '+s+' »':'Micro ouvert, mais rien entendu.';await say(s?'Je vous reçois bien.':'Voici la voix de l’opérateur.');testing=false;b.disabled=false;$('help').hidden=canMic()};
+
+/* bilan */
+const paint=()=>{$('grid').innerHTML='';for(const[k,n]of G){const r=res[k],li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),x=document.createElement('select');li.className='s'+r.n;b.textContent=n;s.textContent=r.c;x.setAttribute('aria-label',n);x.id='g-'+k;const o=k==='moyen'?['Inadapté','','Adapté']:k==='fin'?[vhf?'Radio quittée trop tôt':'Raccroché trop tôt','',vhf?'Est resté à l’écoute':'A attendu l’accord']:k==='accueil'?['Non évoqué','Fait sur demande','Annoncé spontanément']:ST;o.forEach((t,i)=>t&&x.add(new Option(t,i,false,i===r.n)));if(r.n<0)x.add(new Option('À évaluer',-1,true,true));x.onchange=()=>{r.n=+x.value;li.className='s'+r.n};d.append(b,s);li.append(d,x);$('grid').append(li)}};
+const bilan=()=>{show('bil');res={};for(const[k]of G)res[k]={n:-1,c:''};res.fin=ended?{n:2,c:vhf?'L’échange est allé jusqu’au « terminé » du CROSS.':'L’opérateur avait autorisé à raccrocher.'}:{n:0,c:vhf?'La radio a été quittée avant la fin de l’échange.':'L’appel a été coupé avant l’accord de l’opérateur.'};
+ if(res.moyen){const m=sea(),by=vhf?'VHF, canal 16':num,ok=m?vhf||num==='196':num!=='196';res.moyen=num==='112'&&m?{n:-1,c:'112 composé en mer : à discuter, le CROSS se joint par le 196 ou le canal 16.'}:{n:ok?2:0,c:by+(lost?', après '+lost+' message'+(lost>1?'s':'')+' sur un mauvais canal':'')+(ok?'.':m?' : en mer, le CROSS se joint par le 196 ou le canal 16.':' : à terre, on appelle le 15, le 18 ou le 112.')}}
+ $('meta').textContent=(cur===L?'Situation libre':S[cur][0])+(vhf?', appel radio VHF':', appel au '+num)+', durée '+dur;$('tr').textContent='';for(const[w,x]of turns)text($('tr'),(w==='op'?'Opérateur : ':'Stagiaire : ')+x);
+ $('src').textContent={sst:'Points tirés du message d’alerte INRS.',psc:'Points tirés du message d’alerte INRS, à ajuster au référentiel PSC.',rifa:'Points tirés du référentiel RIFA Plongée 2021 et des fiches d’alerte FFESSM.'}[fil];
+ const j=Moteur.bilan(moteur,{criteres:G.map(x=>x[0]),situation:facts(),lieu:$('lieu').value,tel:$('tel').value,filiere:fil,premier,mayday:$('mayday').value,tout:turns.filter(t=>t[0]==='me').map(t=>t[1]).join(' ')});
+ Object.assign(res,j);const nom=k=>G.find(x=>x[0]===k)[1].toLowerCase(),de=n=>G.map(x=>x[0]).filter(k=>k!=='fin'&&res[k].n===n&&k!=='moyen').map(nom),b=de(2),q=de(1),m=de(0),l=[];
+ if(b.length)l.push('Vous avez donné de vous-même : '+b.join(', ')+'.');
+ if(q.length)l.push('Obtenu sur question ou incomplet : '+q.join(', ')+'.');
+ l.push(m.length?'À travailler en priorité : '+m[0]+(m.length>1?'. Aussi : '+m.slice(1).join(', '):'')+'.':q.length?'Prochaine étape : annoncer '+q[0]+' sans attendre la question.':'Message d’alerte complet.');
+ if(!ended)l.push(vhf?'Restez à l’écoute jusqu’au « terminé ».':'Attendez l’accord de l’opérateur avant de raccrocher.');
+ $('syn').textContent=l.join('\n');paint()};
+$('copy').onclick=async()=>{const t=['Bilan appel secours simulé',$('meta').textContent,'',$('syn').textContent,'',...G.map(([k,n])=>n+' : '+($('g-'+k).selectedOptions[0]?.text||'')+(res[k].c?' ('+res[k].c+')':''))].join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée'}setTimeout(()=>$('copy').textContent='Copier le bilan',1800)};
+diag();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
