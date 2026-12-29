@@ -5,8 +5,7 @@ Simulateur d’appel aux secours pour formateurs (SST, PSC, RIFA Plongée). **Au
 **Ouvrir l’appli : https://nourik-ship-it.github.io/appel-secours-simule/**
 
 - Android : ouvrir dans Chrome. iPhone : ouvrir dans Safari (non garanti).
-- Gratuit, sans compte ni clé : l’opérateur intégré suit des règles et peut se tromper.
-- En option, chaque formateur peut envoyer la consigne ou l’appel à sa propre IA (Copilot, ChatGPT, Gemini…).
+- Gratuit, sans compte ni IA : l’opérateur suit des règles et peut se tromper.
 - La voix peut être traitée par l’éditeur du navigateur. Utilisez des noms et des numéros fictifs.
 - Le bilan aide au débriefing. Il ne sert pas à certifier.
 
